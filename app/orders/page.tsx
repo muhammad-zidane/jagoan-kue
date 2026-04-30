@@ -123,6 +123,17 @@ export default async function OrdersPage() {
                       </Link>
                     </div>
                   )}
+
+                  {order.status === 'completed' && (
+                    <div className="mt-6 pt-6 border-t border-gray-100 flex justify-end">
+                      <Link 
+                        href={`/orders/${order.id}/review`}
+                        className="bg-white border-2 border-pink text-pink hover:bg-pink hover:text-white px-6 py-2.5 rounded-lg font-bold shadow-sm hover:-translate-y-0.5 transition-all text-sm"
+                      >
+                        🌟 Berikan Ulasan
+                      </Link>
+                    </div>
+                  )}
                 </div>
               </div>
             ))}
