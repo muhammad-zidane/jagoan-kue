@@ -133,8 +133,8 @@ export default function AddToCartForm({ productId, price, stock, isAuthenticated
         disabled={isAdded}
         className={`w-full border-none py-3 rounded-lg text-sm font-bold transition flex items-center justify-center gap-2 ${
           isAdded 
-            ? 'bg-green-500 text-white shadow-[0_4px_12px_rgba(34,197,94,0.3)]' 
-            : 'bg-pink text-white hover:opacity-90 shadow-[0_4px_12px_rgba(232,88,122,0.3)]'
+            ? 'bg-green-500 text-white shadow-[0_4px_12px_rgba(34,197,94,0.3)] animate-bump' 
+            : 'bg-pink text-white hover:opacity-90 shadow-[0_4px_12px_rgba(232,88,122,0.3)] hover:-translate-y-0.5'
         }`}
       >
         {isAdded ? (

@@ -41,14 +41,14 @@ export default async function Home() {
       <section className="bg-cream py-20 px-6">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-10">
           <div className="flex-1 max-w-xl text-center md:text-left">
-            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight text-brown-dark mb-4">
+            <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight text-brown-dark mb-4 opacity-0-init animate-fade-up">
               Kue Lezat, Dikirim<br />
               Hangat ke <span className="text-pink">Pintumu</span>
             </h1>
-            <p className="text-gray-500 text-sm md:text-base leading-relaxed mb-8">
+            <p className="text-gray-500 text-sm md:text-base leading-relaxed mb-8 opacity-0-init animate-fade-up animation-delay-100">
               Menyediakan Bermacam-macam kue yang<br />dibuat oleh cinta
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+            <div className="flex flex-col sm:flex-row gap-4 justify-center md:justify-start opacity-0-init animate-fade-up animation-delay-200">
               <Link href="/orders" className="bg-brown-dark text-white px-6 py-3 rounded-lg font-semibold text-sm hover:opacity-90 transition text-center">
                 Pemesanan
               </Link>
@@ -57,7 +57,7 @@ export default async function Home() {
               </Link>
             </div>
           </div>
-          <div className="flex-1 flex justify-center mt-10 md:mt-0">
+          <div className="flex-1 flex justify-center mt-10 md:mt-0 animate-float">
             <div className="relative w-72 h-72 md:w-96 md:h-96 rounded-2xl overflow-hidden shadow-2xl">
               {/* Note: using unoptimized for external URLs or placeholders */}
               <Image 
@@ -79,8 +79,8 @@ export default async function Home() {
             Jelajahi Kategori
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
-            {categories.length > 0 ? categories.map((category) => (
-              <Link href={`/products?category=${category.slug}`} key={category.id} className="group rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition transform hover:-translate-y-1 block">
+            {categories.length > 0 ? categories.map((category, idx) => (
+              <Link href={`/products?category=${category.slug}`} key={category.id} className={`group rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition transform block opacity-0-init animate-fade-up animation-delay-${(idx % 3) * 100 + 100}`}>
                 <div className="relative h-48 w-full">
                   <Image 
                     src="https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=600&q=80" 
@@ -109,8 +109,8 @@ export default async function Home() {
             Produk Unggulan
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {featuredProducts.length > 0 ? featuredProducts.map((product) => (
-              <div key={product.id} className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition transform hover:-translate-y-1">
+            {featuredProducts.length > 0 ? featuredProducts.map((product, idx) => (
+              <div key={product.id} className={`bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition transform opacity-0-init animate-fade-up animation-delay-${(idx % 3) * 100 + 100}`}>
                 <div className="relative h-48 w-full group">
                   <Image 
                     src={product.image ? product.image : 'https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=600&q=80'}
@@ -150,8 +150,8 @@ export default async function Home() {
             <p className="text-sm text-gray-500">Yang orang-orang rasakan.</p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {testimonials.length > 0 ? testimonials.map((t) => (
-              <div key={t.id} className="bg-cream rounded-2xl p-6 border border-cream-dark">
+            {testimonials.length > 0 ? testimonials.map((t, idx) => (
+              <div key={t.id} className={`bg-cream rounded-2xl p-6 border border-cream-dark opacity-0-init animate-fade-up animation-delay-${(idx % 3) * 100 + 100}`}>
                 <p className="text-gray-700 text-sm leading-relaxed mb-5">"{t.text}"</p>
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-pink text-white font-bold flex items-center justify-center shrink-0">

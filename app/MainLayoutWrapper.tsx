@@ -13,6 +13,7 @@ export default function MainLayoutWrapper({
 }) {
   const pathname = usePathname();
   const [cartCount, setCartCount] = React.useState(0);
+  const [isBouncing, setIsBouncing] = React.useState(false);
 
   React.useEffect(() => {
     const updateCartCount = () => {
@@ -21,7 +22,13 @@ export default function MainLayoutWrapper({
         if (cartStr) {
           const cart = JSON.parse(cartStr);
           const count = cart.reduce((sum: number, item: any) => sum + (item.quantity || 1), 0);
-          setCartCount(count);
+          setCartCount(prev => {
+            if (count > prev) {
+              setIsBouncing(true);
+              setTimeout(() => setIsBouncing(false), 300);
+            }
+            return count;
+          });
         } else {
           setCartCount(0);
         }
@@ -81,7 +88,7 @@ export default function MainLayoutWrapper({
 
           {/* Actions */}
           <div className="flex items-center gap-3">
-            <Link href="/cart" className="relative flex items-center gap-2 px-3 py-2 md:px-4 md:py-2 rounded-lg text-sm font-semibold text-white bg-pink hover:bg-[#E06488] transition">
+            <Link href="/cart" className={`relative flex items-center gap-2 px-3 py-2 md:px-4 md:py-2 rounded-lg text-sm font-semibold text-white bg-pink hover:bg-[#E06488] transition ${isBouncing ? 'animate-bump' : ''}`}>
               🛒 <span className="hidden md:inline">Keranjang</span>
               {cartCount > 0 && (
                 <span className="absolute -top-2 -right-2 bg-yellow-400 text-brown-dark text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full shadow-sm">
