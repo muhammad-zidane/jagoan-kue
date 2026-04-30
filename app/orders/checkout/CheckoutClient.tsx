@@ -40,22 +40,31 @@ export default function CheckoutClient({ initialItems, user }: { initialItems: a
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Simulate order creation API
     try {
-      // In a real app we'd post to /api/orders
-      /*
       const res = await fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ items, ...formData, total_price: total }),
       });
+      
       if (res.ok) {
          const data = await res.json();
+         // Remove checked out items from localStorage cart
+         const cartKey = 'jagoan-kue-cart';
+         const existingCartStr = localStorage.getItem(cartKey);
+         if (existingCartStr) {
+           let cart = JSON.parse(existingCartStr);
+           const checkoutIds = items.map(i => i.product.id);
+           cart = cart.filter((item: any) => !checkoutIds.includes(item.productId));
+           localStorage.setItem(cartKey, JSON.stringify(cart));
+           window.dispatchEvent(new Event('cartUpdated'));
+         }
+         
          router.push(`/orders/${data.order.id}/payment`);
+      } else {
+        const errorData = await res.json();
+        alert(`Gagal membuat pesanan: ${errorData.error || 'Terjadi kesalahan'}`);
       }
-      */
-      alert('Pesanan berhasil dibuat! Mengalihkan ke pembayaran...');
-      router.push('/orders/1/payment'); // Mocking redirect to payment page
     } catch (error) {
       console.error(error);
       alert('Gagal membuat pesanan');

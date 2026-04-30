@@ -1,14 +1,42 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 
 export default function CartClient({ initialItems }: { initialItems: any[] }) {
-  const [items, setItems] = useState(initialItems);
+  const [items, setItems] = useState<any[]>(initialItems);
   const [selectedIds, setSelectedIds] = useState<number[]>(initialItems.map(i => i.product.id));
   const router = useRouter();
+
+  // Load from localStorage if the cart uses local storage
+  useEffect(() => {
+    const cartKey = 'jagoan-kue-cart';
+    const existingCartStr = localStorage.getItem(cartKey);
+    if (existingCartStr) {
+      try {
+        const cart = JSON.parse(existingCartStr);
+        if (cart && cart.length > 0) {
+          // Since we only store productId and quantity, we need to fetch product details.
+          // For a quick fix, we fetch them via an API.
+          fetch('/api/cart/details', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ items: cart })
+          })
+          .then(res => res.json())
+          .then(data => {
+            setItems(data.items);
+            setSelectedIds(data.items.map((i: any) => i.product.id));
+          })
+          .catch(console.error);
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+  }, []);
 
   const handleToggleAll = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.checked) {
@@ -24,8 +52,18 @@ export default function CartClient({ initialItems }: { initialItems: any[] }) {
     );
   };
 
+  const saveToLocal = (newItems: any[]) => {
+    const cartToSave = newItems.map(item => ({
+      productId: item.product.id,
+      quantity: item.quantity,
+      note: item.note
+    }));
+    localStorage.setItem('jagoan-kue-cart', JSON.stringify(cartToSave));
+    window.dispatchEvent(new Event('cartUpdated'));
+  };
+
   const handleChangeQty = (id: number, delta: number) => {
-    setItems(items.map(item => {
+    const newItems = items.map(item => {
       if (item.product.id === id) {
         let newQty = item.quantity + delta;
         if (newQty < 1) newQty = 1;
@@ -33,19 +71,23 @@ export default function CartClient({ initialItems }: { initialItems: any[] }) {
         return { ...item, quantity: newQty };
       }
       return item;
-    }));
+    });
+    setItems(newItems);
+    saveToLocal(newItems);
   };
 
   const handleRemoveSelected = async () => {
-    // In a real app, call API to remove
-    setItems(items.filter(item => !selectedIds.includes(item.product.id)));
+    const newItems = items.filter(item => !selectedIds.includes(item.product.id));
+    setItems(newItems);
     setSelectedIds([]);
+    saveToLocal(newItems);
   };
 
   const handleRemoveItem = async (id: number) => {
-    // In a real app, call API to remove
-    setItems(items.filter(item => item.product.id !== id));
+    const newItems = items.filter(item => item.product.id !== id);
+    setItems(newItems);
     setSelectedIds(selectedIds.filter(i => i !== id));
+    saveToLocal(newItems);
   };
 
   const handleCheckout = () => {

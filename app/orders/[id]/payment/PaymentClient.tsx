@@ -37,14 +37,38 @@ export default function PaymentClient({ order, user }: { order: any, user: any }
   const handleUpload = async () => {
     if (!file) return;
     setIsUploading(true);
-    // Simulate upload
-    setTimeout(() => {
-      alert('Bukti pembayaran berhasil diupload!');
-      router.push('/orders'); // Redirect to orders history
-    }, 1500);
+    
+    try {
+      const res = await fetch(`/api/orders/${order.id}/pay`, {
+        method: 'POST',
+      });
+      
+      if (res.ok) {
+        alert('Bukti pembayaran berhasil diupload!');
+        router.push('/orders'); // Redirect to orders history
+      } else {
+        alert('Gagal mengupload bukti pembayaran');
+        setIsUploading(false);
+      }
+    } catch (error) {
+      console.error(error);
+      alert('Terjadi kesalahan saat mengupload bukti');
+      setIsUploading(false);
+    }
   };
 
-  const transferTotal = order.total_price + 15000;
+  const transferTotal = order.total_price;
+  const subtotal = order.total_price - 15000;
+
+  const paymentMethodMap: Record<string, any> = {
+    bca: { label: 'Transfer BCA', bg: '#006CB0', logo: 'BCA', desc: 'Bank Central Asia', norek: '1234 5678 9012', name: 'Jagoan Kue Official' },
+    bni: { label: 'Transfer BNI', bg: '#F26522', logo: 'BNI', desc: 'Bank Negara Indonesia', norek: '0987 6543 2109', name: 'Jagoan Kue Official' },
+    gopay: { label: 'GoPay', bg: '#00B14F', logo: 'GPY', desc: 'GoPay E-Wallet', norek: '0822 8320 3385', name: 'Jagoan Kue' },
+    qris: { label: 'QRIS', bg: '#7B3FE4', logo: 'QRS', desc: 'Scan QRIS (Otomatis)', norek: '-', name: '-' },
+    cod: { label: 'COD', bg: '#6B7280', logo: 'COD', desc: 'Bayar di Tempat', norek: '-', name: '-' },
+  };
+
+  const methodInfo = paymentMethodMap[order.payment?.payment_method || 'bca'];
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-6 items-start">
@@ -82,31 +106,35 @@ export default function PaymentClient({ order, user }: { order: any, user: any }
 
         {/* METODE PEMBAYARAN */}
         <div className="bg-white rounded-2xl border border-cream-dark p-6 mb-4 shadow-sm">
-          <p className="font-bold text-brown-dark mb-3">Metode Pembayaran: Transfer BCA</p>
+          <p className="font-bold text-brown-dark mb-3">Metode Pembayaran: {methodInfo.label}</p>
           <div className="inline-flex items-center gap-1.5 bg-cream-dark rounded-full px-3 py-1 text-xs font-semibold text-brown-dark mb-4">
             <div className="w-2 h-2 rounded-full bg-amber-500"></div>
             Menunggu Pembayaran
           </div>
 
           <div className="bg-cream-dark rounded-xl p-4 flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-lg bg-[#006CB0] text-white flex items-center justify-center font-bold text-xs">BCA</div>
+            <div className="w-10 h-10 rounded-lg text-white flex items-center justify-center font-bold text-xs" style={{ backgroundColor: methodInfo.bg }}>{methodInfo.logo}</div>
             <div>
-              <p className="font-bold text-brown-dark text-sm">Bank Central Asia</p>
-              <p className="text-xs text-gray-500">Transfer Manual • Konfirmasi otomatis dalam 5 menit</p>
+              <p className="font-bold text-brown-dark text-sm">{methodInfo.desc}</p>
+              <p className="text-xs text-gray-500">Konfirmasi otomatis dalam 5 menit setelah transfer</p>
             </div>
           </div>
 
-          <div className="flex justify-between items-center py-3 border-b border-cream-dark">
-            <span className="text-sm text-gray-500">Nama Rekening</span>
-            <span className="text-sm font-semibold text-brown-dark">Jagoan Kue Official</span>
-          </div>
-          <div className="flex justify-between items-center py-3 border-b border-cream-dark">
-            <span className="text-sm text-gray-500">Nomor Rekening</span>
-            <div className="flex items-center gap-2 text-sm font-semibold text-brown-dark">
-              1234 5678 9012
-              <button onClick={() => handleCopy('123456789012')} className="border-[1.5px] border-[#D1C0B8] rounded px-2 py-1 text-xs hover:bg-cream transition">Salin</button>
-            </div>
-          </div>
+          {methodInfo.norek !== '-' && (
+            <>
+              <div className="flex justify-between items-center py-3 border-b border-cream-dark">
+                <span className="text-sm text-gray-500">Nama Rekening</span>
+                <span className="text-sm font-semibold text-brown-dark">{methodInfo.name}</span>
+              </div>
+              <div className="flex justify-between items-center py-3 border-b border-cream-dark">
+                <span className="text-sm text-gray-500">Nomor Rekening / Tujuan</span>
+                <div className="flex items-center gap-2 text-sm font-semibold text-brown-dark">
+                  {methodInfo.norek}
+                  <button onClick={() => handleCopy(methodInfo.norek)} className="border-[1.5px] border-[#D1C0B8] rounded px-2 py-1 text-xs hover:bg-cream transition">Salin</button>
+                </div>
+              </div>
+            </>
+          )}
 
           <div className="bg-pink rounded-xl p-4 flex items-center justify-between mt-4">
             <div>
@@ -180,7 +208,7 @@ export default function PaymentClient({ order, user }: { order: any, user: any }
         <div className="space-y-2 mb-3 text-sm">
           <div className="flex justify-between items-center">
             <span className="text-gray-500">Subtotal</span>
-            <span className="font-semibold text-brown-dark">Rp {order.total_price.toLocaleString('id-ID')}</span>
+            <span className="font-semibold text-brown-dark">Rp {subtotal.toLocaleString('id-ID')}</span>
           </div>
           <div className="flex justify-between items-center">
             <span className="text-gray-500">Ongkos Kirim</span>

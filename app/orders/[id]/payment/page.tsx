@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import PaymentClient from './PaymentClient';
-// import { PrismaClient } from '@prisma/client';
+import { prisma } from '@/lib/prisma';
+import { notFound } from 'next/navigation';
+import { auth } from '@/auth';
 
 // const prisma = new PrismaClient();
 
@@ -12,24 +14,53 @@ export default async function PaymentPage({
   const resolvedParams = await params;
   const orderId = resolvedParams.id;
 
-  // Mocking order data for migration preview
-  // In a real app, fetch from database using Prisma:
-  // const order = await prisma.order.findUnique({ where: { id: parseInt(orderId) }, include: { orderItems: { include: { product: true } }, payment: true } });
-  
-  const order = {
-    id: parseInt(orderId),
-    created_at: new Date().toISOString(),
-    total_price: 150000,
-    shipping_address: "Jl. Sudirman No. 1",
-    orderItems: [
-      { product: { name: "Kue Coklat", price: 75000, image: null }, quantity: 2 }
-    ],
-    payment: {
-      payment_method: 'bca',
-    }
-  };
+  const orderIdParsed = parseInt(orderId);
+  if (isNaN(orderIdParsed)) return notFound();
 
-  const user = { name: "Test User" };
+  const session = await auth();
+  if (!session || !session.user || !session.user.email) {
+    return notFound();
+  }
+
+  const user = await prisma.user.findUnique({ where: { email: session.user.email } });
+  if (!user) return notFound();
+
+  // Fetch from database using Prisma
+  const orderData = await prisma.order.findUnique({ 
+    where: { id: orderIdParsed }, 
+    include: { 
+      order_items: { include: { product: true } }, 
+      payments: true 
+    } 
+  });
+
+  if (!orderData || orderData.user_id !== user.id) {
+    return notFound();
+  }
+
+  // Explicitly map required properties and convert Decimals to Numbers
+  const order = {
+    id: orderData.id,
+    created_at: orderData.created_at,
+    total_price: Number(orderData.total_price),
+    shipping_address: orderData.shipping_address,
+    orderItems: orderData.order_items.map(item => ({
+      id: item.id,
+      quantity: item.quantity,
+      price: Number(item.price),
+      product: {
+        id: item.product.id,
+        name: item.product.name,
+        image: item.product.image,
+        price: Number(item.product.price)
+      }
+    })),
+    payment: orderData.payments[0] ? {
+      payment_method: orderData.payments[0].payment_method,
+      amount: Number(orderData.payments[0].amount),
+      status: orderData.payments[0].status
+    } : null
+  };
 
   return (
     <div className="bg-cream min-h-[70vh] py-8 px-6">

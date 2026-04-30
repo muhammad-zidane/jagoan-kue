@@ -1,5 +1,6 @@
 import { prisma } from '@/lib/prisma';
 import { updateOrderStatus } from './actions';
+import { StatusFilter } from './components';
 
 export default async function AdminOrdersPage({
   searchParams,
@@ -105,19 +106,7 @@ export default async function AdminOrdersPage({
             className="w-full bg-white border-[1.5px] border-[#F5E6CD] rounded-lg py-2.5 pl-10 pr-3.5 text-[13px] outline-none focus:border-pink transition"
           />
         </div>
-        <select 
-          name="status" 
-          defaultValue={status} 
-          // @ts-ignore
-          onChange={(e) => e.target.form?.submit()}
-          className="bg-white border-[1.5px] border-[#F5E6CD] rounded-lg py-2.5 px-3.5 text-[13px] text-text-dark outline-none focus:border-pink cursor-pointer min-w-[160px] w-full md:w-auto"
-        >
-          <option value="">Semua Status</option>
-          <option value="pending">Menunggu</option>
-          <option value="processing">Diproses</option>
-          <option value="completed">Selesai</option>
-          <option value="cancelled">Dibatalkan</option>
-        </select>
+        <StatusFilter defaultValue={status} />
         <button type="submit" className="hidden">Filter</button>
       </form>
 

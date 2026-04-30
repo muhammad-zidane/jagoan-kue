@@ -32,12 +32,19 @@ export default async function CheckoutPage({
     }
   }
 
-  // Combine products with their quantities
+  // Combine products with their quantities and sanitize Decimal objects for Client Components
   const checkoutItems = products.map(product => {
     const qtyParam = resolvedParams[`qty[${product.id}]`];
     const qty = typeof qtyParam === 'string' ? parseInt(qtyParam) : 1;
+    
+    // Convert Prisma Decimal to Number for Client Component props
+    const sanitizedProduct = {
+      ...product,
+      price: Number(product.price)
+    };
+
     return {
-      product,
+      product: sanitizedProduct,
       quantity: isNaN(qty) ? 1 : qty
     };
   });

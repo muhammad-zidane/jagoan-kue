@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import AddToCartForm from './AddToCartForm';
 import { prisma } from '@/lib/prisma';
-// import { auth } from '@/auth';
+import { auth } from '@/auth';
 
 // Again, wrapped in try/catch to prevent crashes if DB isn't fully set up yet
 async function getProduct(slug: string) {
@@ -32,12 +32,11 @@ export default async function ProductDetailPage({
     notFound();
   }
 
-  // const session = await auth();
-  const session = null; // Mocked
+  const session = await auth();
 
   return (
     <>
-      <div className="bg-cream min-h-[70vh] py-10 px-6">
+      <div className="bg-cream min-h-screen py-10 px-6">
         {/* GLOBAL BACK BUTTON */}
         <div className="max-w-6xl mx-auto mb-6">
           <Link href="/products" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brown-dark hover:text-pink transition">

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { prisma } from '@/lib/prisma';
 import { revalidatePath } from 'next/cache';
+import { CategorySelect, DeleteProductButton } from './components';
 
 // Server Action for deleting a product
 async function deleteProduct(formData: FormData) {
@@ -95,17 +96,7 @@ export default async function AdminProductsPage({
               className="w-full bg-white border-[1.5px] border-[#F5E6CD] rounded-lg py-2.5 pl-10 pr-3.5 text-[13px] outline-none focus:border-pink transition"
             />
           </div>
-          <select 
-            name="category" 
-            defaultValue={categoryId || ''} 
-            onChange={(e) => e.target.form?.submit()}
-            className="bg-white border-[1.5px] border-[#F5E6CD] rounded-lg py-2.5 px-3.5 text-[13px] text-text-dark outline-none focus:border-pink cursor-pointer min-w-[160px]"
-          >
-            <option value="">Semua Kategori</option>
-            {categories.map(cat => (
-              <option key={cat.id} value={cat.id}>{cat.name}</option>
-            ))}
-          </select>
+          <CategorySelect categories={categories} defaultValue={String(categoryId || '')} />
         </form>
         <Link href="/admin/products/create" className="inline-flex items-center gap-2 bg-pink text-white px-5 py-2.5 rounded-lg text-[13px] font-bold shadow-[0_4px_12px_rgba(232,88,122,0.25)] hover:bg-[#D64A6C] hover:-translate-y-px hover:shadow-[0_6px_16px_rgba(232,88,122,0.35)] transition whitespace-nowrap">
           ➕ Tambah Produk
@@ -169,7 +160,7 @@ export default async function AdminProductsPage({
                       <Link href={`/admin/products/${product.id}/edit`} className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-blue-50 text-blue-600 hover:bg-blue-100 transition">✏️ Edit</Link>
                       <form action={deleteProduct}>
                         <input type="hidden" name="id" value={product.id} />
-                        <button type="submit" className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-red-50 text-red-600 hover:bg-red-100 transition" onClick={(e) => { if(!confirm(`Yakin hapus ${product.name}?`)) e.preventDefault() }}>🗑 Hapus</button>
+                        <DeleteProductButton productName={product.name} />
                       </form>
                     </div>
                   </td>

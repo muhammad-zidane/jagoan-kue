@@ -31,6 +31,8 @@ export default function AddToCartForm({ productId, price, stock, isAuthenticated
 
   const subtotal = price * qty;
 
+  const [isAdded, setIsAdded] = useState(false);
+
   const handleAddToCart = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isAuthenticated) {
@@ -39,24 +41,40 @@ export default function AddToCartForm({ productId, price, stock, isAuthenticated
     }
 
     try {
-      // Assuming an API endpoint /api/cart/add exists or Server Action
-      const res = await fetch('/api/cart/add', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ product_id: productId, quantity: qty, note }),
-      });
-
-      if (res.ok) {
-        router.push('/cart');
-        router.refresh();
+      // Save cart to localStorage
+      const cartKey = 'jagoan-kue-cart';
+      const existingCartStr = localStorage.getItem(cartKey);
+      let cart = existingCartStr ? JSON.parse(existingCartStr) : [];
+      
+      const existingItemIndex = cart.findIndex((item: any) => item.productId === productId);
+      
+      if (existingItemIndex >= 0) {
+        cart[existingItemIndex].quantity += qty;
+        cart[existingItemIndex].note = note || cart[existingItemIndex].note;
       } else {
-        alert('Gagal menambahkan ke keranjang');
+        cart.push({
+          productId,
+          quantity: qty,
+          note
+        });
       }
+      
+      localStorage.setItem(cartKey, JSON.stringify(cart));
+      
+      // Dispatch event for navbar to update cart count
+      window.dispatchEvent(new Event('cartUpdated'));
+
+      // Show temporary success feedback
+      setIsAdded(true);
+      setTimeout(() => {
+        setIsAdded(false);
+        setQty(1);
+        setNote('');
+      }, 2000);
+      
     } catch (error) {
       console.error(error);
-      alert('Terjadi kesalahan');
+      alert('Terjadi kesalahan saat menambahkan ke keranjang');
     }
   };
 
@@ -112,9 +130,22 @@ export default function AddToCartForm({ productId, price, stock, isAuthenticated
 
       <button 
         onClick={handleAddToCart}
-        className="w-full bg-pink text-white border-none py-3 rounded-lg text-sm font-bold hover:opacity-90 transition"
+        disabled={isAdded}
+        className={`w-full border-none py-3 rounded-lg text-sm font-bold transition flex items-center justify-center gap-2 ${
+          isAdded 
+            ? 'bg-green-500 text-white shadow-[0_4px_12px_rgba(34,197,94,0.3)]' 
+            : 'bg-pink text-white hover:opacity-90 shadow-[0_4px_12px_rgba(232,88,122,0.3)]'
+        }`}
       >
-        + Keranjang
+        {isAdded ? (
+          <>
+            <span>✅</span> Berhasil Ditambahkan
+          </>
+        ) : (
+          <>
+            <span>🛒</span> + Keranjang
+          </>
+        )}
       </button>
     </div>
   );

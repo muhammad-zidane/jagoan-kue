@@ -16,8 +16,8 @@ export default async function CartPage() {
     <div className="bg-cream min-h-[70vh] py-8 px-6">
       {/* GLOBAL BACK BUTTON */}
       <div className="max-w-6xl mx-auto mb-6">
-        <Link href="javascript:history.back()" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brown-dark hover:text-pink transition">
-          &larr; Kembali
+        <Link href="/products" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brown-dark hover:text-pink transition">
+          &larr; Lanjut Belanja
         </Link>
       </div>
 
