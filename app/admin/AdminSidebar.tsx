@@ -3,7 +3,13 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-export default function AdminSidebar() {
+export default function AdminSidebar({ 
+  isOpen = false, 
+  onClose = () => {} 
+}: { 
+  isOpen?: boolean; 
+  onClose?: () => void;
+}) {
   const pathname = usePathname();
 
   const getLinkClass = (path: string, exact = false) => {
@@ -15,10 +21,15 @@ export default function AdminSidebar() {
   };
 
   return (
-    <aside className="w-[220px] bg-brown-dark min-h-screen fixed top-0 left-0 flex flex-col z-50">
-      <div className="p-6 pb-5 border-b border-white/10">
-        <h2 className="font-display text-xl font-extrabold text-pink">Jagoan Kue</h2>
-        <p className="text-[11px] text-white/40 mt-1">admin panel</p>
+    <aside className={`w-[220px] bg-brown-dark min-h-screen fixed top-0 left-0 flex flex-col z-50 transform transition-transform duration-300 ease-in-out ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}`}>
+      <div className="p-6 pb-5 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h2 className="font-display text-xl font-extrabold text-pink">Jagoan Kue</h2>
+          <p className="text-[11px] text-white/40 mt-1">admin panel</p>
+        </div>
+        <button className="md:hidden text-white/60 hover:text-white" onClick={onClose}>
+          ✕
+        </button>
       </div>
 
       <nav className="flex-1 p-4 px-3 overflow-y-auto">

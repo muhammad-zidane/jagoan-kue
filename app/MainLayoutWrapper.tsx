@@ -45,17 +45,34 @@ export default function MainLayoutWrapper({
     return <>{children}</>;
   }
 
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = React.useState(false);
+
   return (
     <>
       {/* NAVBAR */}
       <nav style={{ backgroundColor: "var(--brown-dark)" }} className="sticky top-0 z-50 px-6 py-4">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
-          {/* Logo */}
-          <Link href="/" className="text-2xl font-bold text-pink font-display">
-            Jagoan Kue
-          </Link>
+          <div className="flex items-center gap-4">
+            {/* Hamburger Button (Mobile Only) */}
+            <button 
+              className="md:hidden text-white hover:text-pink transition"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-6 h-6">
+                {isMobileMenuOpen ? (
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                ) : (
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                )}
+              </svg>
+            </button>
+            {/* Logo */}
+            <Link href="/" className="text-2xl font-bold text-pink font-display">
+              Jagoan Kue
+            </Link>
+          </div>
 
-          {/* Nav Links */}
+          {/* Nav Links (Desktop) */}
           <div className="hidden md:flex items-center gap-8">
             <Link href="/" className="text-white hover:opacity-80 text-sm font-medium">Beranda</Link>
             <Link href="/products" className="text-white hover:opacity-80 text-sm font-medium">Katalog</Link>
@@ -64,8 +81,8 @@ export default function MainLayoutWrapper({
 
           {/* Actions */}
           <div className="flex items-center gap-3">
-            <Link href="/cart" className="relative flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-white bg-pink hover:bg-[#E06488] transition">
-              🛒 Keranjang
+            <Link href="/cart" className="relative flex items-center gap-2 px-3 py-2 md:px-4 md:py-2 rounded-lg text-sm font-semibold text-white bg-pink hover:bg-[#E06488] transition">
+              🛒 <span className="hidden md:inline">Keranjang</span>
               {cartCount > 0 && (
                 <span className="absolute -top-2 -right-2 bg-yellow-400 text-brown-dark text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full shadow-sm">
                   {cartCount > 99 ? '99+' : cartCount}
@@ -73,16 +90,25 @@ export default function MainLayoutWrapper({
               )}
             </Link>
             {session?.user ? (
-              <Link href="/profile" className="px-4 py-2 rounded-lg border text-sm font-semibold text-white border-white hover:bg-white hover:text-gray-900 transition">
+              <Link href="/profile" className="px-3 py-2 md:px-4 md:py-2 rounded-lg border text-sm font-semibold text-white border-white hover:bg-white hover:text-gray-900 transition">
                 {session.user.name || "Profile"}
               </Link>
             ) : (
-              <Link href="/login" className="px-4 py-2 rounded-lg border text-sm font-semibold text-white border-white hover:bg-white hover:text-gray-900 transition">
+              <Link href="/login" className="px-3 py-2 md:px-4 md:py-2 rounded-lg border text-sm font-semibold text-white border-white hover:bg-white hover:text-gray-900 transition">
                 Login
               </Link>
             )}
           </div>
         </div>
+
+        {/* Mobile Menu Dropdown */}
+        {isMobileMenuOpen && (
+          <div className="md:hidden pt-4 pb-2 border-t border-white/10 mt-4 space-y-2">
+            <Link href="/" onClick={() => setIsMobileMenuOpen(false)} className="block px-2 py-2 text-white hover:bg-white/10 rounded-lg text-sm font-medium">Beranda</Link>
+            <Link href="/products" onClick={() => setIsMobileMenuOpen(false)} className="block px-2 py-2 text-white hover:bg-white/10 rounded-lg text-sm font-medium">Katalog</Link>
+            <Link href="/orders" onClick={() => setIsMobileMenuOpen(false)} className="block px-2 py-2 text-white hover:bg-white/10 rounded-lg text-sm font-medium">Pesanan</Link>
+          </div>
+        )}
       </nav>
 
       {/* MAIN CONTENT */}
