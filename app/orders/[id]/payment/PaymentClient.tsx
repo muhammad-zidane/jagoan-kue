@@ -136,6 +136,22 @@ export default function PaymentClient({ order, user }: { order: any, user: any }
             </>
           )}
 
+          {methodInfo.label === 'QRIS' && (
+            <div className="flex justify-center py-4 border-b border-cream-dark">
+              <div className="p-3 bg-white border-2 border-pink rounded-xl shadow-sm">
+                <Image 
+                  src="https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg" 
+                  alt="QRIS Code" 
+                  width={200} 
+                  height={200} 
+                  className="rounded"
+                  unoptimized
+                />
+                <p className="text-center text-xs font-bold text-brown-dark mt-2">Scan QRIS Ini</p>
+              </div>
+            </div>
+          )}
+
           <div className="bg-pink rounded-xl p-4 flex items-center justify-between mt-4">
             <div>
               <p className="font-bold text-white text-sm">Jumlah Transfer Tepat</p>
