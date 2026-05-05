@@ -3,6 +3,7 @@ import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import MainLayoutWrapper from "./MainLayoutWrapper";
 import { auth } from "@/auth";
+import { Analytics } from "@vercel/analytics/next";
 
 const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-display" });
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-sans" });
@@ -25,6 +26,7 @@ export default async function RootLayout({
         <MainLayoutWrapper session={session}>
           {children}
         </MainLayoutWrapper>
+        <Analytics />
       </body>
     </html>
   );
